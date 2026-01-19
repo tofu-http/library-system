@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin View - Reservation History</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap">
+    <link rel="stylesheet" th:href="@{/css/admin-reservation-history.css}">
+</head>
+<body>
+
+    <div class="navbar-container">
+        <div class="navbar">
+            <h2>Library System</h2>
+            <div class="nav-links" id="navLinks">
+                <a href="/LIBRARY/admin/add-book-form"><span>📚</span> Add New Books</a>
+                <a href="/LIBRARY/admin/history"><span>📜</span> Return History</a>
+                <a href="/LIBRARY/admin/borrow-history"><span>📜</span> Borrowed History</a>
+                <a href="/LIBRARY/admin/reservation-history" class="active"><span>📋</span> Reservation History</a>
+                <a href="/LIBRARY/admin/most-borrowed"><span>📈</span> Most Borrowed Books</a>
+                <a href="/LIBRARY/admin/reviews"><span>⭐</span> Reviews Management</a>
+                <a href="/LIBRARY/adminPov"><span>👤</span> Admin</a>
+                <a href="/LIBRARY/register/admin"><span></span>Register as Admin</a>
+            </div>
+            <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+            <a href="/LIBRARY/user/logout" class="logout">🚪 Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <div class="header">
+            <h2>Admin - Reservation History</h2>
+            <p>Welcome Admin, <span th:text="${firstName}"></span> <span th:text="${lastName}"></span>!</p>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats-container">
+            <div class="stat-card active-stat">
+                <h4>Active Reservations</h4>
+                <div class="count" th:text="${activeReservationsCount}">0</div>
+                <div>Waiting for books</div>
+            </div>
+            <div class="stat-card completed-stat">
+                <h4>Completed Reservations</h4>
+                <div class="count" th:text="${completedReservationsCount}">0</div>
+                <div>Successfully borrowed</div>
+            </div>
+            <div class="stat-card cancelled-stat">
+                <h4>Cancelled Reservations</h4>
+                <div class="count" th:text="${cancelledReservationsCount}">0</div>
+                <div>No longer needed</div>
+            </div>
+        </div>
+
+        <!-- Reservation History Table -->
+        <div class="books-table">
+            <h3>All Reservation Records</h3>
+
+            <div class="filter-controls">
+                <label for="filterReservationUser">User:</label>
+                <select id="filterReservationUser">
+                    <option value="">All Users</option>
+                    <option th:each="userName : ${allReservationUsers}"
+                                th:value="${userName}"
+                                th:text="${userName}">
+                    </option>
+                </select>
+
+                <label for="filterReservationStatus">Status:</label>
+                <select id="filterReservationStatus">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+                <label for="filterReservationBook">Book:</label>
+                <select id="filterReservationBook">
+                    <option value="">All Books</option>
+                    <option th:each="bookTitle : ${allReservationBooks}"
+                                th:value="${bookTitle}"
+                                th:text="${bookTitle}">
+                    </option>
+                </select>
+            </div>
+
+            <table id="reservationHistoryTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Book Title</th>
+                        <th>Author</th>
+                        <th>Date Reserved</th>
+                        <th>Status</th>
+                        <th>Date Completed</th>
+                        <th>Date Cancelled</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="reservation : ${allReservations}" th:id="'reservation-entry-' + ${reservation.id}">
+                        <td th:text="${reservation.id}"></td>
+                        <td th:text="${reservation.user != null ? reservation.user.firstName + ' ' + reservation.user.lastName : 'N/A'}"></td>
+                        <td th:text="${reservation.book != null ? reservation.book.title : 'N/A'}"></td>
+                        <td th:text="${reservation.book != null and reservation.book.author != null ? reservation.book.author.name : 'N/A'}"></td>
+                        <td th:text="${reservation.reservationDate}"></td>
+                        <td class="status-cell">
+                            <span th:if="${reservation.completedDate != null}" class="status-completed">Completed</span>
+                            <span th:if="${reservation.cancelledDate != null}" class="status-cancelled">Cancelled</span>
+                            <span th:if="${reservation.completedDate == null and reservation.cancelledDate == null}" class="status-active">Active</span>
+                        </td>
+                        <td th:text="${reservation.completedDate != null ? reservation.completedDate : 'N/A'}"></td>
+                        <td th:text="${reservation.cancelledDate != null ? reservation.cancelledDate : 'N/A'}"></td>
+                        <td>
+                            <button class="delete-btn" th:attr="data-id=${reservation.id}">Delete</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${allReservations.isEmpty()}" id="noReservationsMessageAdmin">
+                        <td colspan="9" style="text-align: center;">No reservation history found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+   <script>
+    function toggleMenu() {
+        const navLinks = document.getElementById("navLinks");
+        if (navLinks) {
+            navLinks.classList.toggle("show");
+        } else {
+            console.warn("Element with ID 'navLinks' not found for toggleMenu.");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const CONTEXT_PATH = "/LIBRARY"; 
+
+        // Delete Reservation functionality
+        document.querySelectorAll(".delete-btn").forEach(button => {
+            button.addEventListener("click", function() {
+                let reservationId = this.getAttribute("data-id");
+
+                if (!reservationId) {
+                    console.error("Reservation ID not found for delete operation.");
+                    alert("Error: Reservation ID missing.");
+                    return;
+                }
+
+                if (confirm("Are you sure you want to delete this reservation record? This action cannot be undone.")) {
+                    fetch(`${CONTEXT_PATH}/admin/delete-reservation/${reservationId}`, {
+                        method: "DELETE",
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.json().then(errorData => {
+                                throw new Error(errorData.message || 'Server error occurred.');
+                            }).catch(() => {
+                                throw new Error('Network response was not ok, and could not parse error JSON.');
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        alert(data.message);
+                        if (data.success) {
+                            // Remove the row from the table
+                            const row = document.getElementById(`reservation-entry-${reservationId}`);
+                            if (row) {
+                                row.remove();
+                            }
+                            
+                            // Update statistics
+                            const statusCell = row.querySelector('.status-cell span');
+                            if (statusCell) {
+                                const status = statusCell.textContent.trim().toLowerCase();
+                                const statElement = document.querySelector(`.${status}-stat .count`);
+                                if (statElement) {
+                                    let count = parseInt(statElement.textContent) - 1;
+                                    if (count < 0) count = 0;
+                                    statElement.textContent = count;
+                                }
+                            }
+                            
+                            // Check if table is empty
+                            const tableBody = document.querySelector("#reservationHistoryTable tbody");
+                            const remainingRows = tableBody.querySelectorAll("tr:not(#noReservationsMessageAdmin)");
+                            if (remainingRows.length === 0) {
+                                const noReservationsRow = document.getElementById("noReservationsMessageAdmin");
+                                if (noReservationsRow) {
+                                    noReservationsRow.style.display = "";
+                                } else {
+                                    const newNoReservationsRow = document.createElement("tr");
+                                    newNoReservationsRow.id = "noReservationsMessageAdmin";
+                                    newNoReservationsRow.innerHTML = `<td colspan="9" style="text-align: center;">No reservation history found.</td>`;
+                                    tableBody.appendChild(newNoReservationsRow);
+                                }
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error deleting reservation:", error);
+                        alert("Failed to delete reservation. " + error.message);
+                    });
+                }
+            });
+        });
+
+        // Reservation History Filters
+        function applyReservationFilters() {
+            const userFilter = document.getElementById("filterReservationUser")?.value.toLowerCase().trim() || '';
+            const statusFilter = document.getElementById("filterReservationStatus")?.value.toLowerCase().trim() || '';
+            const bookFilter = document.getElementById("filterReservationBook")?.value.toLowerCase().trim() || '';
+
+            const table = document.getElementById("reservationHistoryTable");
+            if (!table) {
+                console.warn("Reservation history table not found, skipping filter application.");
+                return;
+            }
+            const rows = table.getElementsByTagName("tr");
+
+            let hasVisibleRows = false;
+            const noReservationsMessageRow = document.getElementById("noReservationsMessageAdmin");
+
+            if (noReservationsMessageRow) {
+                noReservationsMessageRow.style.display = "none";
+            }
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (row.id === "noReservationsMessageAdmin") {
+                    row.style.display = "none";
+                    continue;
+                }
+
+                const cells = row.getElementsByTagName("td");
+                const user = cells[1] ? cells[1].textContent.toLowerCase().trim() : '';
+                const book = cells[2] ? cells[2].textContent.toLowerCase().trim() : '';
+                const statusCell = cells[5] ? cells[5].querySelector('span') : null;
+                const status = statusCell ? statusCell.textContent.toLowerCase().trim() : '';
+
+                let showRow = true;
+
+                if (userFilter && !user.includes(userFilter)) {
+                    showRow = false;
+                }
+                if (bookFilter && !book.includes(bookFilter)) {
+                    showRow = false;
+                }
+                if (statusFilter && status !== statusFilter) {
+                    showRow = false;
+                }
+
+                row.style.display = showRow ? "" : "none";
+                if (showRow) {
+                    hasVisibleRows = true;
+                }
+            }
+
+            if (!hasVisibleRows) {
+                if (noReservationsMessageRow) {
+                    noReservationsMessageRow.style.display = "";
+                    noReservationsMessageRow.innerHTML = `<td colspan="9" style="text-align: center;">No reservations found matching filters.</td>`;
+                } else {
+                    const newNoReservationsRow = document.createElement("tr");
+                    newNoReservationsRow.id = "noReservationsMessageAdmin";
+                    newNoReservationsRow.innerHTML = `<td colspan="9" style="text-align: center;">No reservations found matching filters.</td>`;
+                    table.querySelector("tbody")?.appendChild(newNoReservationsRow);
+                }
+            }
+        }
+
+        // Event listeners for filters
+        document.getElementById("filterReservationUser")?.addEventListener("change", applyReservationFilters);
+        document.getElementById("filterReservationStatus")?.addEventListener("change", applyReservationFilters);
+        document.getElementById("filterReservationBook")?.addEventListener("change", applyReservationFilters);
+
+        // Apply filters on page load
+        applyReservationFilters();
+    });
+</script>
+   
+</body>
+</html>

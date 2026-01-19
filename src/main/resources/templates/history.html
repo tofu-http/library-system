@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return History</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap">
+    <link rel="stylesheet" th:href="@{/css/history.css}">
+</head>
+<body>
+    <div class="navbar-container">
+        <div class="navbar">
+            <h2>Library System</h2>
+            <div class="nav-links" id="navLinks">
+                <a href="/LIBRARY/admin/add-book-form"><span>📚</span> Add New Books</a>
+                <a href="/LIBRARY/admin/history" class="active"><span>📜</span> Return History</a>
+                <a href="/LIBRARY/admin/borrow-history"><span>📜</span> Borrowed History</a>
+                <a href="/LIBRARY/admin/reservation-history"><span>📋</span> Reservation History</a>
+                 <a href="/LIBRARY/admin/most-borrowed"><span>📈</span> Most Borrowed Books</a> 
+                 <a href="/LIBRARY/admin/reviews"><span>⭐</span> Reviews Management</a>
+                <a href="/LIBRARY/adminPov"><span>👤</span> Admin</a>
+                <a href="/LIBRARY/register/admin"><span></span>Register as Admin</a>
+            </div>
+            <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+            <a href="/LIBRARY/user/logout" class="logout">🚪 Logout</a>
+        </div>
+    </div>
+
+     <div class="return-history-container" style="margin-top: 70px;">
+        <h2>Return History</h2>
+        <button class="clear-history-btn" onclick="clearHistory()">Clear All History</button>
+        <table class="return-history-table">
+            <tr>
+                <th>Book Title</th>
+                <th>Returned By</th>
+                <th>Return Date</th>
+                <th>Return Time</th>
+            </tr>
+            <tr th:each="history : ${returnHistory}">
+                <td th:text="${history.book.title}"></td>
+                <td th:text="${history.returnedBy}"></td>
+                <td th:text="${history.returnDate}"></td>
+                <td th:text="${history.returnTime}"></td>
+            </tr>
+        </table>
+        <a th:href="@{/adminPov}" class="back-link">Back to Admin Dashboard</a>
+    </div>
+
+    <script>
+    
+    const CONTEXT_PATH = "/LIBRARY";
+
+    
+    function toggleMenu() {
+        const navLinks = document.getElementById("navLinks");
+        if (navLinks) {
+            navLinks.classList.toggle("show");
+        } else {
+            console.warn("Element with ID 'navLinks' not found for toggleMenu.");
+        }
+    }
+
+    
+    function clearHistory() {
+        if (confirm("Are you sure you want to delete all return history? This action cannot be undone.")) {
+            fetch(`${CONTEXT_PATH}/clear-history`, { 
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json' 
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(errorData => {
+                        throw new Error(errorData.message || `Server error clearing history: ${response.status}`);
+                    }).catch(() => {
+                        throw new Error(`Network response was not ok, status: ${response.status} ${response.statusText}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert("Return history cleared successfully!");
+                    location.reload(); 
+                } else {
+                    alert(`Failed to clear history: ${data.message || "Unknown error occurred."}`);
+                }
+            })
+            .catch(error => {
+                console.error("Error clearing history:", error);
+                alert(`An error occurred while clearing history. Please check the console for details. Error: ${error.message || "Unknown error"}`);
+            });
+        }
+    }
+
+    
+    document.addEventListener("DOMContentLoaded", function () {
+        
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        if (clearHistoryBtn) {
+            clearHistoryBtn.addEventListener('click', clearHistory);
+        } else {
+            console.warn("Button with ID 'clearHistoryBtn' not found. Clear History functionality might not work.");
+        }
+
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,307 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Body Styling */
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f0f2f5; /* Light gray background */
+    background: url(https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D) no-repeat center center fixed;
+    background-size: cover;
+    color: #333;
+    line-height: 1.6;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column; /* Stack navbar and content */
+    align-items: center; /* Center content horizontally */
+    padding-top: 60px; /* Adjust for fixed navbar */
+}
+
+/* Navbar Container */
+.navbar-container {
+    background-color: #fff; /* White navbar background */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between; /* Keep space between for title and menu toggle */
+    align-items: center;
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    align-items: center;
+}
+
+/* Navbar Title */
+.navbar h2 {
+    color: #333;
+    margin-right: 20px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* Navigation Links */
+.nav-links {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: #555;
+    text-decoration: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+}
+
+.nav-links a span {
+    margin-right: 8px;
+    font-size: 18px;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    background-color: #e9ecef; /* Light gray hover */
+    color: #007bff; /* Blue active color */
+}
+
+/* Logout Button */
+.logout {
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    background-color: #dc3545; /* Red logout button */
+    transition: background-color 0.3s ease;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    position: absolute; /* Use absolute positioning */
+    top: 15px;
+    right: 20px;
+}
+
+.logout span {
+    margin-right: 8px;
+    font-size: 18px;
+}
+
+.logout:hover {
+    background-color: #c82333;
+}
+
+/* Menu Toggle (for mobile) */
+.menu-toggle {
+    display: none;
+    color: #555;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* Return History Container */
+.return-history-container {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    width: 90%; /* Adjust width as needed */
+    max-width: 800px; /* Set a maximum width */
+    margin-top: 20px; /* Add some top margin */
+    text-align: center;
+}
+
+.return-history-container h2 {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* Clear History Button */
+.clear-history-btn {
+    background-color: #dc3545; /* Red button */
+    color: #fff;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.clear-history-btn:hover {
+    background-color: #c82333;
+}
+
+/* Return History Table */
+.return-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.return-history-table th {
+    background-color: #007bff; /* Blue header */
+    color: #fff;
+    padding: 12px;
+    text-align: left;
+    border-bottom: 2px solid #0056b3;
+}
+
+.return-history-table td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+.return-history-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.back-link {
+    display: inline-block;
+    color: #007bff;
+    text-decoration: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid #007bff;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.back-link:hover {
+    background-color: #e9ecef;
+    color: #0056b3;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    body {
+        padding-top: 55px; /* Adjust for smaller navbar */
+    }
+
+    .navbar-container {
+        padding: 10px 15px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .navbar {
+        width: 100%;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        margin-top: 10px;
+        border-top: 1px solid #eee;
+    }
+
+    .nav-links.show {
+        display: flex;
+    }
+
+    .nav-links a {
+        padding: 12px 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .nav-links a:last-child {
+        border-bottom: none;
+    }
+
+    .logout {
+        position: static;
+        width: 100%;
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .return-history-container {
+        width: 95%;
+        padding: 20px;
+        margin-top: 15px;
+        text-align: left; /* Align text to left on smaller screens for better readability */
+    }
+
+    .return-history-container h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+        text-align: center; /* Center the title */
+    }
+
+    .clear-history-btn {
+        font-size: 14px;
+        padding: 8px 12px;
+        margin-bottom: 15px;
+    }
+
+    .return-history-table thead {
+        display: none; /* Hide table headers on small screens */
+    }
+
+    .return-history-table,
+    .return-history-table tbody,
+    .return-history-table tr,
+    .return-history-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .return-history-table tr {
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+    }
+
+    .return-history-table td {
+        padding-left: 50%;
+        position: relative;
+        border-bottom: 1px solid #eee;
+        text-align: left;
+    }
+
+    .return-history-table td:before {
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        font-weight: bold;
+    }
+
+    .return-history-table td:nth-child(1):before {
+        content: "Book Title";
+    }
+
+    .return-history-table td:nth-child(2):before {
+        content: "Returned By";
+    }
+
+    .return-history-table td:nth-child(3):before {
+        content: "Return Date";
+    }
+
+    .return-history-table td:nth-child(4):before {
+        content: "Return Time";
+    }
+
+    .back-link {
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+}

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin View - Borrowed Books</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap">
+    <link rel="stylesheet" th:href="@{/css/adminpov.css}">
+</head>
+<body>
+
+    <div class="navbar-container">
+        <div class="navbar">
+            <h2>Library System</h2>
+            <div class="nav-links" id="navLinks">
+                <a href="/LIBRARY/admin/add-book-form"><span>📚</span> Add New Books</a>
+                <a href="/LIBRARY/admin/history"><span>📜</span> Return History</a>
+                <a href="/LIBRARY/admin/borrow-history"><span>📜</span> Borrowed History</a>
+                <a href="/LIBRARY/admin/reservation-history"><span>📋</span> Reservation History</a>
+                <a href="/LIBRARY/admin/most-borrowed" ><span>📈</span> Most Borrowed Books</a>
+                <a href="/LIBRARY/admin/reviews"><span>⭐</span> Reviews & Ratings</a>
+                <a href="/LIBRARY/adminPov" class="active"><span>👤</span> Admin</a>
+                <a href="/LIBRARY/register/admin"><span></span>Register as Admin</a>
+            </div>
+            <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+            <a href="/LIBRARY/user/logout" class="logout">🚪 Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <div class="header">
+            <h2>Admin - Borrowed Books</h2>
+            <p>Welcome Admin, <span th:text="${firstName}"></span> <span th:text="${lastName}"></span>!</p>
+        </div>
+
+        <div class="books-table">
+            <h3 id="borrow-Books">All - Borrowed Books</h3>
+
+            <div class="filter-controls">
+                <label for="filterAuthor">Author:</label>
+                <select id="filterAuthor">
+                    <option value="">All Authors</option>
+                    <option th:each="authorName : ${allAuthorNames}"
+                                th:value="${authorName}"
+                                th:text="${authorName}">
+                    </option>
+                </select>
+
+                <label for="filterBorrower">Borrower:</label>
+                <select id="filterBorrower">
+                    <option value="">All Borrowers</option>
+                    <option th:each="borrowerName : ${allBorrowerNames}"
+                                th:value="${borrowerName}"
+                                th:text="${borrowerName}">
+                    </option>
+                </select>
+
+                <label for="filterCategory">Category:</label>
+                <select id="filterCategory">
+                    <option value="">All Categories</option>
+                    <option th:each="categoryName : ${allCategoryNames}"
+                                th:value="${categoryName}"
+                                th:text="${categoryName}">
+                    </option>
+                </select>
+            </div>
+            <table id="borrowedBooksTable">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Borrower</th>
+                        <th>Date Borrowed</th>
+                        <th>Time Borrowed</th>
+                        <th>Category</th>
+                        <th>Penalty</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="borrowEntry : ${borrowedBooks}" th:id="'borrowed-entry-' + ${borrowEntry.id}">
+                        <td th:text="${borrowEntry.book != null ? borrowEntry.book.title : 'N/A'}"></td>
+                        <td th:text="${borrowEntry.book != null and borrowEntry.book.author != null ? borrowEntry.book.author.name : 'N/A'}"></td>
+                        <td th:text="${borrowEntry.returnDate == null ? 'Borrowed' : 'Returned'}"></td>
+                        <td th:text="${borrowEntry.borrowedBy}"></td>
+                        <td th:text="${borrowEntry.borrowDate}" class="borrow-date"></td>
+                        <td th:text="${borrowEntry.borrowTime}"></td>
+                        <td th:text="${borrowEntry.book != null ? borrowEntry.book.category : 'N/A'}"></td>
+                        <td class="penalty-cell">
+                            <span th:if="${borrowEntry.returnDate != null}" style="color: grey;">N/A</span>
+                        </td>
+                        <td>
+                            <button class="return-btn" th:attr="data-id=${borrowEntry.id}" th:if="${borrowEntry.returnDate == null}">Return</button>
+                            <span th:if="${borrowEntry.returnDate != null}" style="color: green;">Returned</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${borrowedBooks.isEmpty()}" id="noBorrowedBooksMessageAdmin"> <td colspan="9" style="text-align: center;">No borrowed books found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="books-table">
+            <h3 id="available-Books">All - Available Books</h3>
+            <table id="availableBooksTable">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Quantity</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="book : ${availableBooks}">
+                        <td th:text="${book != null ? book.title : 'N/A'}"></td>
+                        <td th:text="${book.author != null ? book.author.name : 'N/A'}"></td>
+                        <td th:text="${book != null ? book.status : 'N/A'}"></td>
+                        <td>
+                            <div class="quantity-controls">
+                                <button class="quantity-btn minus-btn" th:attr="data-id=${book.id}">-</button>
+                                <input type="number" class="quantity-input" th:id="'quantity-input-' + ${book.id}" th:value="${book != null ? book.quantity : 0}" min="0">
+                                <button class="quantity-btn plus-btn" th:attr="data-id=${book.id}">+</button>
+                                <button class="quantity-btn apply-btn" th:attr="data-id=${book.id}">Apply</button>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="delete-btn" th:attr="data-id=${book.id}">Delete</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${availableBooks.isEmpty()}">
+                        <td colspan="5" style="text-align: center;">No available books found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+   <script>
+    function toggleMenu() {
+        const navLinks = document.getElementById("navLinks");
+        if (navLinks) {
+            navLinks.classList.toggle("show");
+        } else {
+            console.warn("Element with ID 'navLinks' not found for toggleMenu.");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const CONTEXT_PATH = "/LIBRARY"; 
+
+        document.querySelectorAll(".delete-btn").forEach(button => {
+            button.addEventListener("click", function() {
+                let bookId = this.getAttribute("data-id");
+
+                if (!bookId) {
+                    console.error("Book ID not found for delete operation.");
+                    alert("Error: Book ID missing.");
+                    return;
+                }
+
+                if (confirm("Are you sure you want to delete this book?")) {
+                    fetch(`${CONTEXT_PATH}/admin/delete-book/${bookId}`, {
+                        method: "DELETE",
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.json().then(errorData => {
+                                throw new Error(errorData.message || 'Server error occurred.');
+                            }).catch(() => {
+                                throw new Error('Network response was not ok, and could not parse error JSON.');
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        alert(data.message);
+                        if (data.success) {
+                            location.reload();
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error deleting book:", error);
+                        alert("Failed to delete book. " + error.message);
+                    });
+                }
+            });
+        });
+
+        
+        document.querySelectorAll(".return-btn").forEach(button => {
+            button.addEventListener("click", function () {
+                let borrowEntryId = this.getAttribute("data-id");
+
+                if (!borrowEntryId) {
+                    console.error("Borrow Entry ID not found for return operation.");
+                    alert("Error: Borrow Entry ID missing.");
+                    return;
+                }
+
+                const row = this.closest('tr');
+                const penaltyCell = row ? row.querySelector('.penalty-cell') : null;
+                let penaltyAmount = 0.0;
+
+                if (penaltyCell && penaltyCell.textContent && penaltyCell.textContent.trim() !== 'N/A' && penaltyCell.textContent.trim() !== 'No penalty') {
+                    penaltyAmount = parseFloat(penaltyCell.textContent.trim().replace('₱', ''));
+                    if (isNaN(penaltyAmount)) {
+                        penaltyAmount = 0.0;
+                        console.warn("Could not parse penalty amount, defaulting to 0.");
+                    }
+                }
+
+                if (confirm("Are you sure you want to return this book?")) {
+                    
+                    fetch(`${CONTEXT_PATH}/return-book/${borrowEntryId}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ fine: penaltyAmount })
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.json().then(err => {
+                                throw new Error(err.message || 'Server error during return.');
+                            }).catch(() => {
+                                throw new Error('Network response was not ok, and could not parse error JSON for return.');
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            alert("Book returned successfully! " + (data.message || ""));
+                            location.reload();
+                        } else {
+                            alert("Error returning book: " + (data.message || "Unknown error"));
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error during return book fetch:", error);
+                        alert("Failed to return book. Please check console for details. Error: " + (error.message || "Unknown error"));
+                    });
+                }
+            });
+        });
+
+        
+        document.querySelectorAll(".quantity-controls").forEach(controlDiv => {
+            const quantityBtn = controlDiv.querySelector(".quantity-btn");
+            if (!quantityBtn) {
+                console.warn("Quantity button not found in controlDiv, skipping quantity controls.");
+                return;
+            }
+            const bookId = quantityBtn.getAttribute("data-id");
+            const minusBtn = controlDiv.querySelector(".minus-btn");
+            const plusBtn = controlDiv.querySelector(".plus-btn");
+            const quantityInput = controlDiv.querySelector(".quantity-input");
+            const applyBtn = controlDiv.querySelector(".apply-btn");
+
+            if (!bookId || !minusBtn || !plusBtn || !quantityInput || !applyBtn) {
+                console.warn("Missing elements for quantity controls in a div, skipping.");
+                return;
+            }
+
+            function updateBookQuantity(newQuantity) {
+                if (isNaN(newQuantity) || newQuantity < 0) {
+                    alert("Quantity cannot be negative or invalid.");
+                    quantityInput.value = parseInt(quantityInput.value) || 0;
+                    return;
+                }
+
+                
+                fetch(`${CONTEXT_PATH}/admin/update-book-quantity/${bookId}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ quantity: newQuantity })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(errorData => {
+                            throw new Error(errorData.message || 'Server error updating quantity.');
+                        }).catch(() => {
+                            throw new Error('Network response was not ok, and could not parse error JSON for quantity update.');
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        quantityInput.value = newQuantity;
+                        alert("Book quantity updated successfully!");
+                    } else {
+                        alert("Error updating quantity: " + (data.message || "Unknown error"));
+                    }
+                })
+                .catch(error => {
+                    console.error("Error updating quantity:", error);
+                    alert("Failed to update book quantity. Please try again. Error: " + (error.message || "Unknown error"));
+                });
+            }
+
+            minusBtn.addEventListener("click", function() {
+                let currentQuantity = parseInt(quantityInput.value);
+                if (isNaN(currentQuantity)) currentQuantity = 0;
+                if (currentQuantity > 0) {
+                    updateBookQuantity(currentQuantity - 1);
+                } else {
+                    alert("Quantity cannot go below zero.");
+                }
+            });
+
+            plusBtn.addEventListener("click", function() {
+                let currentQuantity = parseInt(quantityInput.value);
+                if (isNaN(currentQuantity)) currentQuantity = 0;
+                updateBookQuantity(currentQuantity + 1);
+            });
+
+            applyBtn.addEventListener("click", function() {
+                let newQuantity = parseInt(quantityInput.value);
+                if (!isNaN(newQuantity)) {
+                    updateBookQuantity(newQuantity);
+                } else {
+                    alert("Please enter a valid number for quantity.");
+                }
+            });
+        });
+
+        
+        function applyBorrowedBooksFilters() {
+            const authorFilter = document.getElementById("filterAuthor")?.value.toLowerCase().trim() || '';
+            const borrowerFilter = document.getElementById("filterBorrower")?.value.toLowerCase().trim() || '';
+            const categoryFilter = document.getElementById("filterCategory")?.value.toLowerCase().trim() || '';
+
+            const table = document.getElementById("borrowedBooksTable");
+            if (!table) {
+                console.warn("Borrowed books table not found, skipping filter application.");
+                return;
+            }
+            const rows = table.getElementsByTagName("tr");
+
+            let hasVisibleRows = false;
+            const noBorrowedBooksMessageRow = document.getElementById("noBorrowedBooksMessageAdmin");
+
+            if (noBorrowedBooksMessageRow) {
+                noBorrowedBooksMessageRow.style.display = "none";
+            }
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (row.id === "noBorrowedBooksMessageAdmin") {
+                    row.style.display = "none";
+                    continue;
+                }
+
+                const cells = row.getElementsByTagName("td");
+                const title = cells[0] ? cells[0].textContent.toLowerCase().trim() : '';
+                const author = cells[1] ? cells[1].textContent.toLowerCase().trim() : '';
+                const borrower = cells[3] ? cells[3].textContent.toLowerCase().trim() : '';
+                const category = cells[6] ? cells[6].textContent.toLowerCase().trim() : '';
+
+                let showRow = true;
+
+                if (authorFilter && !author.includes(authorFilter)) {
+                    showRow = false;
+                }
+                if (borrowerFilter && !borrower.includes(borrowerFilter)) {
+                    showRow = false;
+                }
+                if (categoryFilter && !category.includes(categoryFilter)) {
+                    showRow = false;
+                }
+
+                row.style.display = showRow ? "" : "none";
+                if (showRow) {
+                    hasVisibleRows = true;
+                }
+            }
+
+            if (!hasVisibleRows) {
+                if (noBorrowedBooksMessageRow) {
+                    noBorrowedBooksMessageRow.style.display = "";
+                    noBorrowedBooksMessageRow.innerHTML = `<td colspan="9" style="text-align: center;">No borrowed books found matching filters.</td>`;
+                } else {
+                    const newNoBooksRow = document.createElement("tr");
+                    newNoBooksRow.id = "noBorrowedBooksMessageAdmin";
+                    newNoBooksRow.innerHTML = `<td colspan="9" style="text-align: center;">No borrowed books found matching filters.</td>`;
+                    table.querySelector("tbody")?.appendChild(newNoBooksRow);
+                }
+            }
+        }
+
+        
+        function calculateAndDisplayPenalties() {
+            const PENALTY_PER_DAY = 10;
+            const GRACE_PERIOD_DAYS = 3;
+
+            document.querySelectorAll("#borrowedBooksTable tbody tr").forEach(row => {
+                if (row.id === "noBorrowedBooksMessageAdmin") {
+                    return;
+                }
+
+                const statusCell = row.querySelector('td:nth-child(3)');
+                const borrowDateCell = row.querySelector('.borrow-date');
+                const penaltyCell = row.querySelector('.penalty-cell');
+                const returnButton = row.querySelector('.return-btn');
+
+                if (!statusCell || !borrowDateCell || !penaltyCell) {
+                    console.warn("Missing required cells for penalty calculation in a row, skipping.");
+                    return;
+                }
+
+                if (statusCell.textContent.trim() === 'Borrowed') {
+                    const borrowDateStr = borrowDateCell.textContent.trim();
+                    const borrowDate = new Date(borrowDateStr);
+                    const currentDate = new Date();
+
+                    borrowDate.setHours(0, 0, 0, 0);
+                    currentDate.setHours(0, 0, 0, 0);
+
+                    const timeDiff = currentDate.getTime() - borrowDate.getTime();
+                    const dayDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+
+                    let penaltyAmount = 0;
+                    if (dayDiff > GRACE_PERIOD_DAYS) {
+                        const overdueDays = dayDiff - GRACE_PERIOD_DAYS;
+                        penaltyAmount = overdueDays * PENALTY_PER_DAY;
+                    }
+
+                    if (penaltyAmount > 0) {
+                        penaltyCell.textContent = `₱${penaltyAmount.toFixed(2)}`;
+                        penaltyCell.classList.add('penalty');
+                    } else {
+                        penaltyCell.textContent = 'No penalty';
+                        penaltyCell.classList.remove('penalty');
+                    }
+                } else if (statusCell.textContent.trim() === 'Returned') {
+                    penaltyCell.textContent = 'N/A';
+                    penaltyCell.classList.remove('penalty');
+                    if (returnButton) {
+                        returnButton.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        document.getElementById("filterAuthor")?.addEventListener("change", applyBorrowedBooksFilters);
+        document.getElementById("filterBorrower")?.addEventListener("change", applyBorrowedBooksFilters);
+        document.getElementById("filterCategory")?.addEventListener("change", applyBorrowedBooksFilters);
+
+        applyBorrowedBooksFilters();
+        calculateAndDisplayPenalties();
+    });
+</script>
+   
+</body>
+</html>
